@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+    <h3>lista de tarefas</h3>
+    <input id="input-lista" placeholder="adicione uma tarefa" type="text">
+    <button id="add-button">adicionar</button>
+    <button id="remover-tudo"> remover tudo </button>
+    <input id="pesquisa" placeholder="pesquise aqui para filtar itens" type="text">
+    <ul id="lista"></ul>
+
+    <script>
+
+        const botao = document.getElementById("add-button");
+        const input = document.getElementById("input-lista");
+        const lista = document.getElementById("lista");
+        const removerTudo = document.getElementById("remover-tudo");
+        const pesquisa = document.getElementById("pesquisa");
+
+            
+            botao.addEventListener("click",function(){
+                const tarefa = input.value.trim();
+                const item = document.createElement('li');
+                item.textContent = tarefa; 
+                lista.appendChild(item); 
+
+
+                item.addEventListener('click', function(){
+                item.remove(); 
+                removerTarefaDoStorage(tarefa);
+                });
+
+                salvarTarefa(tarefa);
+
+                input.value = ''; 
+                input.focus(); 
+            });
+
+
+            
+            pesquisa.addEventListener("input",(event) => {
+                const palavraPesquisada = event.target.value.toLowerCase();
+                const tarefas = lista.getElementsByTagName("li"); 
+
+                for (let i=0 ; i < tarefas.length; i ++){
+                    const tarefaText = tarefas[i].textContent.toLowerCase();
+                    if (tarefaText.includes(palavraPesquisada)){
+                        tarefas[i].style.display ="";
+                    }else{
+                        tarefas[i].style.display = "none";
+                    }
+                } 
+            });
+
+
+            
+            function salvarTarefa(tarefa) {
+            const tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+            tarefas.push(tarefa);
+            localStorage.setItem("tarefas", JSON.stringify(tarefas));
+        }
+
+        function carregarTarefas(){
+            const tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
+            tarefas.forEach(tarefa =>{
+                const item = document.createElement("li");
+                item.textContent = tarefa;
+                item.addEventListener("click",() =>{
+                    item.remove();
+                    removerTarefaDoStorage(tarefa);
+                })
+                lista.appendChild(item);
+            })
+        }
+        carregarTarefas();
+
+        removerTudo.addEventListener("click",() => {
+            while(lista.firstChild){
+                lista.removeChild(lista.firstChild);
+            }
+            localStorage.removeItem("tarefas");
+        });
+
+
+            input.addEventListener('keydown', function(event){
+                if(event.key === 'Enter') { 
+                    botao.click();
+                }
+            });
+            
+
+
+
+
+    </script>
+    
+</body>
+</html>
